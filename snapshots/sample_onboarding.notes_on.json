@@ -1,0 +1,89 @@
+{
+  "source": "sample_onboarding.pptx",
+  "slides": 3,
+  "include_notes": true,
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "星桥会员空间使用指南",
+      "page": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "第一期 · 知识库入门",
+      "page": 1,
+      "meta": {
+        "source": "SUBTITLE (4)"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": "本页对应培训第 1 节，预计 5 分钟。",
+      "page": 1,
+      "meta": {
+        "source": "notes"
+      }
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "三步完成资源对接",
+      "page": 2
+    },
+    {
+      "type": "paragraph",
+      "text": "第一步：登录会员工作台",
+      "page": 2,
+      "meta": {
+        "source": "text_box"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": "第二步：在商机池里认领线索",
+      "page": 2,
+      "meta": {
+        "source": "text_box"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": "第三步：提交对接记录并等待复核",
+      "page": 2,
+      "meta": {
+        "source": "text_box"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": "演示账号 demo01 已在测试环境就绪。",
+      "page": 2,
+      "meta": {
+        "source": "notes"
+      }
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "服务时段一览",
+      "page": 3
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "时段",
+          "开放服务",
+          "值班角色"
+        ],
+        [
+          "工作日 9:00-18:00",
+          "资源对接 / 咨询",
+          "客户经理"
+        ]
+      ],
+      "page": 3
+    }
+  ]
+}

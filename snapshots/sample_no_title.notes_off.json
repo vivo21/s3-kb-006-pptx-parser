@@ -1,0 +1,43 @@
+{
+  "source": "sample_no_title.pptx",
+  "slides": 2,
+  "include_notes": false,
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "第 1 页",
+      "page": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "本页面未设置标题，解析器应回退为页码标题。",
+      "page": 1,
+      "meta": {
+        "source": "text_box"
+      }
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "第 2 页",
+      "page": 2
+    },
+    {
+      "type": "paragraph",
+      "text": "同一横向带内按左右排序：左侧框",
+      "page": 2,
+      "meta": {
+        "source": "text_box"
+      }
+    },
+    {
+      "type": "paragraph",
+      "text": "同一横向带内按左右排序：右侧框",
+      "page": 2,
+      "meta": {
+        "source": "text_box"
+      }
+    }
+  ]
+}
