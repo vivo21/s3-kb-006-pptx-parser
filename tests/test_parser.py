@@ -113,6 +113,42 @@ class TestCoreBehavior:
         ]
 
 
+class TestSlidingGroupAcrossBandBoundary:
+    """回归：两个框的 top 跨越带宽格点（228600 的整数倍）时仍须同组按左排。
+
+    量化实现会把 top=200000 与 top=250000 拆进相邻两行导致顺序错误；
+    滑动分组（差值判定）正确归同组。
+    """
+
+    def test_grouping_survides_band_boundary(self):
+        from pptx import Presentation
+        from pptx.util import Emu
+
+        prs = Presentation()
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        r = slide.shapes.add_textbox(Emu(5000000), Emu(250000), Emu(3000000), Emu(300000))
+        r.text_frame.text = "右侧框（top 较大）"
+        l = slide.shapes.add_textbox(Emu(500000), Emu(200000), Emu(3000000), Emu(300000))
+        l.text_frame.text = "左侧框（top 较小）"
+        blocks = pptx_parser.parse_slide(slide, 1, include_notes=False)
+        paras = [b["text"] for b in blocks if b["type"] == "paragraph"]
+        assert paras == ["左侧框（top 较小）", "右侧框（top 较大）"]
+
+    def test_far_apart_boxes_stay_separate_rows(self):
+        from pptx import Presentation
+        from pptx.util import Emu
+
+        prs = Presentation()
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        b2 = slide.shapes.add_textbox(Emu(500000), Emu(900000), Emu(3000000), Emu(300000))
+        b2.text_frame.text = "下行框"
+        b1 = slide.shapes.add_textbox(Emu(5000000), Emu(100000), Emu(3000000), Emu(300000))
+        b1.text_frame.text = "上行右侧框"
+        blocks = pptx_parser.parse_slide(slide, 1, include_notes=False)
+        paras = [b["text"] for b in blocks if b["type"] == "paragraph"]
+        assert paras == ["上行右侧框", "下行框"]
+
+
 class TestSnapshots:
     """交付物要求：期望输出快照与实时解析结果一致"""
 

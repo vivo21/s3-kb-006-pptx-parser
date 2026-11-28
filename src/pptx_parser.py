@@ -2,7 +2,7 @@
 """PPTX 解析器（S3-KB-006）。
 
 逐页读取 PPTX，输出结构化 block 列表：
-- heading   : 每页的标题占位符 → level 1；无标题（缺占位符或文本为空）时用「第 N 页」
+- heading   : 每页的标题元素 → level 1；无标题（缺标题元素或文本为空）时用「第 N 页」
 - paragraph : 其余文本框按阅读顺序（上→下、左→右，同一横向带内再按左排）；
               include_notes=True 时演讲者备注也输出为 paragraph，meta.source=notes
 - table     : 表格 → rows 二维文本矩阵
@@ -16,9 +16,8 @@ from typing import Any
 
 from pptx import Presentation
 from pptx.enum.shapes import PP_PLACEHOLDER
-from pptx.util import Emu
 
-# 标题类占位符：TITLE / CENTER_TITLE 作为 heading，其余占位符（BODY/OBJECT 等）走正文路径
+# 标题类元素：TITLE / CENTER_TITLE 作为 heading，其余内容元素（BODY/OBJECT 等）走正文路径
 _TITLE_PLACEHOLDERS = (PP_PLACEHOLDER.TITLE, PP_PLACEHOLDER.CENTER_TITLE)
 
 # 阅读顺序排序的“横向带”高度（EMU）：垂直距离小于该值的文本框视为同一行，
@@ -27,7 +26,7 @@ _BAND_EMU = 228600
 
 
 def _placeholder_kind(shape) -> str:
-    """返回占位符类型名，非占位符返回 'text_box'。"""
+    """返回标题/内容元素类型名，普通文本框返回 'text_box'。"""
     if not shape.is_placeholder:
         return "text_box"
     try:
@@ -37,7 +36,11 @@ def _placeholder_kind(shape) -> str:
 
 
 def _sorted_text_shapes(slide):
-    """文本框（含非标题占位符）按阅读顺序：先按横向带（top），带内按 left。"""
+    """文本框（含非标题元素）按阅读顺序：滑动分组，组间按上→下，组内按左→右。
+
+    组以当前最上的框为锚，top 与锚点差 < _BAND_EMU 的归入同组（滑动判定，
+    不是把 top 量化到格点——量化会把跨格点的两个框错拆成两行）。
+    """
     boxes = []
     for shape in slide.shapes:
         if not shape.has_text_frame:
@@ -46,10 +49,21 @@ def _sorted_text_shapes(slide):
             continue  # 标题单独走 heading
         top = int(shape.top or 0)
         left = int(shape.left or 0)
-        boxes.append((top // _BAND_EMU, left, shape))
-    # 带号与 left 排序保证确定性；同带内 left 相等时保持 XML 原序（stable sort）
-    boxes.sort(key=lambda x: (x[0], x[1]))
-    return [b[2] for b in boxes]
+        boxes.append((top, left, shape))
+    boxes.sort(key=lambda x: (x[0], x[1]))  # 先按 top，构造分组输入
+
+    ordered = []
+    i = 0
+    while i < len(boxes):
+        anchor_top = boxes[i][0]
+        j = i
+        while j < len(boxes) and boxes[j][0] - anchor_top < _BAND_EMU:
+            j += 1
+        group = boxes[i:j]
+        group.sort(key=lambda x: (x[1], x[0]))  # 同组按左→右；left 相等保持 top 序（stable）
+        ordered.extend(group)
+        i = j
+    return [b[2] for b in ordered]
 
 
 def _paragraph_texts(text_frame) -> list[str]:
@@ -65,7 +79,7 @@ def _paragraph_texts(text_frame) -> list[str]:
 def parse_slide(slide, page: int, include_notes: bool) -> list[dict[str, Any]]:
     blocks: list[dict[str, Any]] = []
 
-    # 1) heading：标题占位符，缺失或为空 → 「第 N 页」
+    # 1) heading：标题元素，缺失或为空 → 「第 N 页」
     heading_text = None
     for shape in slide.shapes:
         if shape.is_placeholder and shape.placeholder_format.type in _TITLE_PLACEHOLDERS:
@@ -77,7 +91,7 @@ def parse_slide(slide, page: int, include_notes: bool) -> list[dict[str, Any]]:
         heading_text = f"第 {page} 页"
     blocks.append({"type": "heading", "level": 1, "text": heading_text, "page": page})
 
-    # 2) 正文：文本框与非标题占位符按阅读顺序
+    # 2) 正文：文本框与非标题元素按阅读顺序
     for shape in _sorted_text_shapes(slide):
         for text in _paragraph_texts(shape.text_frame):
             blocks.append({

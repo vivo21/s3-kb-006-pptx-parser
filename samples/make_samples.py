@@ -2,7 +2,7 @@
 """生成 2 个虚构样例 PPTX（覆盖全部解析分支）。内容全虚构，无真实信息。
 
 sample_onboarding.pptx：标题页+正文+表格+备注齐全 → 验证 heading/paragraph/table/notes
-sample_no_title.pptx  ：无标题页（占位符空）+空白标题页 → 验证「第 N 页」兜底与阅读顺序
+sample_no_title.pptx  ：无标题页（标题元素为空）+空白标题页 → 验证「第 N 页」兜底与阅读顺序
 """
 from pathlib import Path
 
@@ -19,7 +19,7 @@ def add_notes(slide, text):
 def make_onboarding():
     prs = Presentation()
 
-    # 页1：标题+副标题（副标题是 BODY 占位符 → paragraph）
+    # 页1：标题+副标题（副标题是 BODY 内容元素 → paragraph）
     s = prs.slides.add_slide(prs.slide_layouts[0])
     s.shapes.title.text = "星桥会员空间使用指南"
     s.placeholders[1].text = "第一期 · 知识库入门"
@@ -56,12 +56,12 @@ def make_onboarding():
 def make_no_title():
     prs = Presentation()
 
-    # 页1：版式有标题占位符但留空 → 「第 1 页」
+    # 页1：版式有标题元素但留空 → 「第 1 页」
     s = prs.slides.add_slide(prs.slide_layouts[5])
     body = s.shapes.add_textbox(Inches(0.8), Inches(2.2), Inches(7.0), Inches(1.0))
     body.text_frame.text = "本页面未设置标题，解析器应回退为页码标题。"
 
-    # 页2：版式完全没有占位符 → 「第 2 页」
+    # 页2：版式完全没有标题元素 → 「第 2 页」
     s = prs.slides.add_slide(prs.slide_layouts[6])
     a = s.shapes.add_textbox(Inches(5.0), Inches(1.0), Inches(3.0), Inches(0.8))
     a.text_frame.text = "同一横向带内按左右排序：右侧框"
